@@ -12,6 +12,14 @@ set(CMARK_SHARED OFF CACHE BOOL "" FORCE)
 set(CMARK_STATIC ON CACHE BOOL "" FORCE)
 add_subdirectory("${APEX_ROOT}/vendor/cmark-gfm" "${CMAKE_BINARY_DIR}/cmark-gfm")
 
+# The cmark program includes apex_cmark/cmark-gfm-core-extensions.h from
+# extensions/. Apex 1.1.62's cmark CMake does not put that directory on the
+# include path, so the default ninja build fails while compiling main.c.
+if(TARGET cmark-gfm)
+  target_include_directories(cmark-gfm PRIVATE
+    "${APEX_ROOT}/vendor/cmark-gfm/extensions")
+endif()
+
 set(YAML_SRC
   ${APEX_ROOT}/vendor/libyaml/src/api.c
   ${APEX_ROOT}/vendor/libyaml/src/dumper.c
